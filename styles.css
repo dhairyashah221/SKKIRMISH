@@ -1,0 +1,15 @@
+*{box-sizing:border-box}html,body,#root{margin:0;height:100%;background:#0b0b1a;color:#fff;font-family:ui-monospace,Menlo,Consolas,monospace}
+.home{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+h1{font-size:clamp(40px,12vw,96px);margin:0;letter-spacing:4px;background:linear-gradient(90deg,#00e5ff,#ff3d9a);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #ff3d9a88)}
+button{font:inherit;font-weight:700;font-size:18px;padding:14px 28px;min-width:240px;border:3px solid #00e5ff;background:#0b0b1a;color:#00e5ff;border-radius:12px;cursor:pointer;box-shadow:0 0 14px #00e5ff66;transition:transform .1s}
+button:hover:not(:disabled){transform:scale(1.05);background:#00e5ff;color:#0b0b1a}button:disabled{opacity:.4}
+input{font:inherit;font-size:18px;padding:12px;border-radius:10px;border:3px solid #ff3d9a;background:#0b0b1a;color:#fff;text-align:center;width:240px}
+.row{display:flex;gap:8px}.row button{min-width:80px}.row input{width:120px}.name{border-color:#555;font-size:14px}
+.msg{color:#ff3d71}small{opacity:.6;text-align:center}
+.stage{position:relative;height:100%;width:100%}.canvas{position:absolute;inset:0}
+.chip{position:absolute;top:8px;left:8px;display:flex;gap:6px;align-items:center;z-index:5}.chip b{background:#000a;padding:6px 10px;border-radius:8px;cursor:pointer;letter-spacing:3px}
+.chip button{min-width:0;font-size:12px;padding:6px 10px;border-width:2px;box-shadow:none}.ghost{border-color:#888!important;color:#888!important}
+.panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#0b0b1af0;border:3px solid #ff3d9a;border-radius:16px;padding:20px 28px;text-align:center;z-index:6;max-width:94vw;box-shadow:0 0 30px #ff3d9a77;display:flex;flex-direction:column;gap:8px;align-items:center}
+.panel h2{margin:0;font-size:30px}.panel h2 span{color:#ffe14d}.t0{color:#00e5ff}.t1{color:#ff3d9a}.title{margin:0;color:#ffe14d;font-size:13px}.lb{font-size:12px;opacity:.8;margin:0}
+table{border-spacing:12px 2px}.toast{position:absolute;bottom:60px;left:50%;transform:translateX(-50%);background:#ff3d71;padding:8px 16px;border-radius:8px;z-index:9}
+.emotes{position:absolute;bottom:8px;right:8px;display:flex;gap:6px;z-index:5}.emotes button{min-width:0;padding:4px 10px;font-size:16px;border-width:2px;box-shadow:none}

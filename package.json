@@ -1,0 +1,26 @@
+{
+  "name": "skrrimish",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n web,party \"vite\" \"partykit dev\"",
+    "dev:web": "vite",
+    "dev:party": "partykit dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "deploy:party": "partykit deploy"
+  },
+  "dependencies": {
+    "partysocket": "^1.0.2",
+    "phaser": "^3.80.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "concurrently": "^8.2.2",
+    "partykit": "^0.0.111",
+    "vite": "^5.4.0"
+  }
+}
