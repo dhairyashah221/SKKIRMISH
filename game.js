@@ -6,7 +6,7 @@ export function startGame(parent, net) {
   class Arena extends Phaser.Scene {
     create() {
       this.bgG = this.add.graphics(); this.g = this.add.graphics().setDepth(2); this.labels = []; this.curMap = null;
-      this.disp = {}; this.txt = {}; this.emo = {}; this.parts = []; this.lastSend = 0; this.roundMsg = ""; this.roundUntil = 0; this.tauntUntil = 0;
+      this.disp = {}; this.txt = {}; this.emo = {}; this.parts = []; this.lastSend = 0; this.roundMsg = ""; this.tauntUntil = 0;
       this.k = this.input.keyboard.addKeys("W,A,S,D,SHIFT,R,ONE,TWO,THREE,FOUR");
       this.input.mouse.disableContextMenu();
       const f = (size, y) => this.add.text(W / 2, y, "", { fontFamily: "monospace", fontStyle: "bold", fontSize: size, color: "#fff", stroke: "#000", strokeThickness: 5, align: "center" }).setOrigin(0.5, 0).setDepth(10);
@@ -31,7 +31,7 @@ export function startGame(parent, net) {
     fx(e) {
       if (e.t === "hit") this.burst(e.x, e.y, e.c, 6, 140);
       else if (e.t === "kill") {
-        const c = TEAM[e.team]; this.burst(e.x, e.y, c, 30, 280); this.burst(e.x, e.y, 0xffe14d, 14, 200);
+        this.burst(e.x, e.y, TEAM[e.team], 30, 280); this.burst(e.x, e.y, 0xffe14d, 14, 200);
         this.pop(e.x, e.y - 10, POPS[Math.random() * POPS.length | 0]); this.cameras.main.shake(160, 0.006);
         this.taunt.setText(`${e.by}: "${e.taunt}"`); this.tauntUntil = this.time.now + 2200;
       } else if (e.t === "round") { const mt = this.myTeam(); this.roundMsg = e.w < 0 ? "DRAW!" : e.w === mt ? "ROUND WON!" : "ROUND LOST"; }
@@ -54,27 +54,26 @@ export function startGame(parent, net) {
         const t = this.T(id), em = this.emo[id];
         if (id === net.me) me = { d, hp, w, ammo, rl, alive, team };
         if (!alive) { t.setVisible(false); continue; }
-        if (dash) { g.fillStyle(TEAM[team], 0.25).fillCircle(d.x - Math.cos(aim) * 14, d.y - Math.sin(aim) * 14, R); }
+        if (dash) g.fillStyle(TEAM[team], 0.25).fillCircle(d.x - Math.cos(aim) * 14, d.y - Math.sin(aim) * 14, R);
         g.lineStyle(6, WEAPONS[w].c, 1).lineBetween(d.x, d.y, d.x + Math.cos(aim) * (R + 10), d.y + Math.sin(aim) * (R + 10));
         g.fillStyle(TEAM[team]).fillCircle(d.x, d.y, R).lineStyle(2, id === net.me ? 0xffffff : 0x000000, 1).strokeCircle(d.x, d.y, R);
-        const ex = Math.cos(aim) * 4, ey = Math.sin(aim) * 4;
-        g.fillStyle(0xffffff).fillCircle(d.x - 4, d.y - 3, 4).fillCircle(d.x + 4, d.y - 3, 4).fillStyle(0x000000).fillCircle(d.x - 4 + ex / 2, d.y - 3 + ey / 2, 2).fillCircle(d.x + 4 + ex / 2, d.y - 3 + ey / 2, 2);
+        const ex = Math.cos(aim) * 2, ey = Math.sin(aim) * 2;
+        g.fillStyle(0xffffff).fillCircle(d.x - 4, d.y - 3, 4).fillCircle(d.x + 4, d.y - 3, 4).fillStyle(0x000000).fillCircle(d.x - 4 + ex, d.y - 3 + ey, 2).fillCircle(d.x + 4 + ex, d.y - 3 + ey, 2);
         g.fillStyle(0x000000, 0.6).fillRect(d.x - 16, d.y - 28, 32, 5).fillStyle(hp > 40 ? 0x76ff03 : 0xff3d71).fillRect(d.x - 16, d.y - 28, 32 * Math.min(1, hp / 100), 5);
-        t.setVisible(true).setPosition(d.x, d.y - 38).setText(em && em.u > time ? em.s : names[id] || "");
-        if (em && em.u > time) t.setFontSize("20px"); else t.setFontSize("11px");
+        const showEmo = em && em.u > time;
+        t.setVisible(true).setPosition(d.x, d.y - 38).setText(showEmo ? em.s : names[id] || "").setFontSize(showEmo ? "20px" : "11px");
       }
-      for (const [x, y, vx, vy, w] of s.b) { g.fillStyle(WEAPONS[w].c).fillCircle(x + vx * el, y + vy * el, w === 2 ? 5 : 4); }
+      for (const [x, y, vx, vy, w] of s.b) g.fillStyle(WEAPONS[w].c).fillCircle(x + vx * el, y + vy * el, w === 2 ? 5 : 4);
       for (let i = this.parts.length - 1; i >= 0; i--) {
         const p = this.parts[i]; p.l -= dt / 1000; if (p.l <= 0) { this.parts.splice(i, 1); continue; }
         p.x += p.vx * dt / 1000; p.y += p.vy * dt / 1000; g.fillStyle(p.c, Math.min(1, p.l * 2)).fillRect(p.x, p.y, p.s, p.s);
       }
-      this.hud.setText(`${s.sc[0]}  :  ${s.sc[1]}    ${Math.ceil(s.tl / 1000)}s`.replace(/ \d+s$/, s.ph === "play" ? "$&" : ""));
+      this.hud.setText(`${s.sc[0]}  :  ${s.sc[1]}` + (s.ph === "play" ? `    ${Math.ceil(s.tl / 1000)}s` : ""));
       this.sub.setText(`${s.mode}  ·  ROUND ${s.rd}  ·  ${me ? (me.team ? "YOU ARE PINK" : "YOU ARE CYAN") : ""}`);
-      if (s.ph === "count") { this.banner.setText(Math.ceil(s.tl / 1000) > 0 && s.tl > 300 ? String(Math.ceil(s.tl / 1000)) : "GO!"); this.bsub.setText(MODES.find(m => m.n === s.mode).d); }
+      if (s.ph === "count") { this.banner.setText(s.tl > 300 ? String(Math.ceil(s.tl / 1000)) : "GO!"); const md = MODES.find(m => m.n === s.mode); this.bsub.setText(md ? md.d : ""); }
       else if (s.ph === "between") this.banner.setText(this.roundMsg);
       if (me) {
         const W_ = WEAPONS[me.w]; this.ammoT.setText(me.alive ? `${W_.n}  ${me.ammo}/${W_.mag}${me.rl ? "  RELOADING" : ""}` : "ELIMINATED — spectating");
-        // input
         const pt = this.input.activePointer, kk = this.k, ang = Math.atan2(pt.worldY - me.d.y, pt.worldX - me.d.x);
         if (time - this.lastSend > 33) {
           this.lastSend = time;

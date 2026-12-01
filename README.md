@@ -1,31 +1,40 @@
 # SKRRIMISH
 
-Tiny 1v1 / 2v2 top-down arena shooter. Vite + React + Phaser 3 frontend (Vercel) and an authoritative **PartyKit** WebSocket server (persistent rooms; Vercel serverless can't host these).
+Tiny 1v1 / 2v2 top-down arena shooter. Vite + React + Phaser 3 frontend and an authoritative **PartyKit** WebSocket server
+(GitHub Pages and Vercel only host static files, so the realtime server must live on PartyKit).
 
-**Controls:** WASD move · mouse aim · click shoot · SHIFT dash · R reload · 1-4 emotes.
-First to 3 round wins. Modes (random per match): Classic, Gun Game, One Shot, Chaos, Shotgun Only, Dodge. Maps: Neon Arena, Office Chaos, Tiny Warehouse, Classroom Arena.
+Controls: WASD move · mouse aim · click shoot · SHIFT dash · R reload · 1-4 emotes. First to 3 round wins.
 
 ## Local dev
 ```bash
 npm install
-npm run dev        # Vite on :5173 + PartyKit on :1999 (falls back to localhost:1999 automatically)
+npm run dev     # Vite :5173 + PartyKit :1999
 ```
-Open http://localhost:5173 in two different browsers (or one normal + one incognito window; each tab has its own player id). PLAY WITH FRIEND → copy link → paste in the other window → START.
+Open http://localhost:5173 in two windows (normal + incognito).
 
-## Deploy (do the backend FIRST)
-1. **Backend (PartyKit):** `npx partykit login` then `npm run deploy:party`. Note the host it prints, e.g. `skrrimish.yourname.partykit.dev`.
-2. **Frontend (Vercel):** push this folder to GitHub → Vercel → *Add New Project* → import it (framework auto-detected as Vite via `vercel.json`).
-   Add environment variable **`VITE_PARTYKIT_HOST`** = the PartyKit host from step 1 (no `https://`). Deploy.
-   CLI alternative: `npx vercel --prod` (set the env var with `vercel env add VITE_PARTYKIT_HOST`).
-3. Open the Vercel URL on two devices → PLAY WITH FRIEND → share the link (`https://your-site/#1234`) → START.
+## Deploy
+### 1. Backend (always first)
+```bash
+npx partykit login
+npm run deploy:party
+```
+Copy the printed host WITHOUT https://, e.g. `skrrimish.yourname.partykit.dev`.
 
-If you change `VITE_PARTYKIT_HOST`, redeploy the frontend (Vite bakes it in at build time). Production never uses localhost unless the variable is missing.
+### 2a. Frontend on GitHub Pages
+1. Push this folder to the `main` branch of your repo (the workflow is in `.github/workflows/deploy.yml`).
+2. Repo **Settings → Pages → Source: GitHub Actions**.
+3. Repo **Settings → Secrets and variables → Actions → Variables → New repository variable**:
+   `VITE_PARTYKIT_HOST` = your PartyKit host.
+4. Open the **Actions** tab, wait for the green check (re-run the workflow if you added the variable afterwards).
+5. Visit `https://YOURNAME.github.io/REPO/`.
 
-## How it works
-- Room code = 4-digit PartyKit room id. QUICK PLAY uses rooms `Q1`, `Q2`… and moves on if one is full.
-- Server runs the game at 30 Hz (movement, bullets, damage, rounds, scoring); clients only send inputs and render snapshots.
-- Reconnect: a per-tab token in `sessionStorage` + the `#code` in the URL means a refresh rejoins your slot mid-match.
-- Leaderboard and win streaks are per room and live in server memory (reset when a room sits empty for 30 s).
+### 2b. Frontend on Vercel (alternative)
+Import the repo at vercel.com/new, add env var `VITE_PARTYKIT_HOST`, deploy. (`vercel.json` is included.)
+
+## Troubleshooting
+- Blank page on GitHub Pages: Pages source must be **GitHub Actions**, not "Deploy from a branch" (that serves raw source).
+- Menu loads but rooms never connect: `VITE_PARTYKIT_HOST` missing/wrong. Fix it, then re-run the build.
+- Check the backend with `npx partykit tail`.
 
 ## Known limits
-No client-side prediction (your own movement has ~1 round-trip latency); keyboard + mouse only (no touch controls); one PartyKit region.
+No client-side prediction; keyboard + mouse only; leaderboard/streaks live in server memory per room.

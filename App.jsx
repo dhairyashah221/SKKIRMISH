@@ -3,7 +3,7 @@ import PartySocket from "partysocket";
 import { NAMES, EMOTES } from "../shared/common.js";
 import { startGame } from "./game.js";
 
-// Production: set VITE_PARTYKIT_HOST in Vercel. Dev falls back to the local PartyKit server.
+// Production: set VITE_PARTYKIT_HOST at build time. Dev falls back to the local PartyKit server.
 const HOST = import.meta.env.VITE_PARTYKIT_HOST || "localhost:1999";
 const token = () => sessionStorage.skrrTok || (sessionStorage.skrrTok = Math.random().toString(36).slice(2, 10));
 const net = { snap: null, snapAt: 0, meta: null, me: null, fx: [], emotes: [], send() {} };
@@ -35,13 +35,13 @@ export default function App() {
     };
     setRoom(r); history.replaceState(null, "", "#" + r);
   };
-  useEffect(() => { // friend link: open site with #1234 and join instantly
+  useEffect(() => { // friend link: open the site with #1234 and join instantly
     if (booted.current) return; booted.current = true;
     const h = location.hash.slice(1).toUpperCase(); if (/^(\d{4}|Q\d+)$/.test(h)) connect(h);
   }, []);
   useEffect(() => { if (!room) return; const g = startGame(box.current, net); return () => g.destroy(true); }, [!!room]);
   const copy = (txt, k) => { navigator.clipboard.writeText(txt).then(() => { setCopied(k); setTimeout(() => setCopied(""), 1500); }); };
-  const link = `${location.origin}/#${room}`;
+  const link = location.origin + location.pathname + "#" + room; // works on Vercel AND GitHub Pages subpaths
   const isHost = meta && meta.host === net.me;
 
   if (!room) return (

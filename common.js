@@ -19,6 +19,7 @@ export const TAUNTS = ["Skill issue.","Sit down, noodle.","Did you blink?","Too 
 export const POPS = ["BONK!","SPLAT!","OOF!","YEET!","BOOP!","POOF!","WHOOPS!"];
 export const EMOTES = ["😂", "GG", "😡", "👋"];
 const SP = [[[60,200],[60,300]],[[740,200],[740,300]]];
+// walls: [x, y, w, h, label?]
 export const MAPS = {
   neon: { n: "NEON ARENA", bg: 0x120a2e, grid: 0x2a1a5e, wall: 0xff2bd6, spawns: SP,
     walls: [[380,170,40,160],[200,90,70,40],[200,370,70,40],[530,90,70,40],[530,370,70,40],[290,235,40,30],[470,235,40,30]] },
